@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import AuthProvider from "./components/auth/AuthProvider.jsx";
+import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 
 /*
  * lazy(): each page becomes its own JavaScript file, downloaded only when visited.
@@ -27,23 +29,26 @@ function PageLoader() {
 
 export default function App() {
   return (
-    // Suspense shows PageLoader while a page's file is downloading (first visit only)
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* ---------- Public routes (no login) ---------- */}
-        <Route path="/login" element={<Login />} />
+        {/* ---------- Public: respondents, no account, no session check ---------- */}
         <Route path="/f/:slug" element={<PublicSurvey />} />
 
-        {/* ---------- Admin pages WITH the sidebar layout ---------- */}
-        <Route element={<AdminLayout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/forms/:id/responses" element={<FormResponses />} />
-        </Route>
+        {/* ---------- Everything that needs to know who's signed in ---------- */}
+        <Route element={<AuthProvider />}>
+          <Route path="/login" element={<Login />} />
 
-        {/* ---------- Admin pages that are full-screen ---------- */}
-        <Route path="/forms/new" element={<NewForm />} />
-        <Route path="/forms/:id/edit" element={<FormBuilder />} />
-        <Route path="/forms/:id/preview" element={<FormPreview />} />
+          {/* Signed-in admins only */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/forms/:id/responses" element={<FormResponses />} />
+            </Route>
+            <Route path="/forms/new" element={<NewForm />} />
+            <Route path="/forms/:id/edit" element={<FormBuilder />} />
+            <Route path="/forms/:id/preview" element={<FormPreview />} />
+          </Route>
+        </Route>
 
         {/* ---------- Anything else ---------- */}
         <Route path="*" element={<NotFound />} />

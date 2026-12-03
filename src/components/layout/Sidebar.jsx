@@ -1,10 +1,20 @@
-import { NavLink } from "react-router-dom";
-import { LayoutGrid, Plus, LogOut } from "lucide-react";
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { LayoutGrid, Loader2, LogOut, Plus } from "lucide-react";
 import Logo from "../common/Logo.jsx";
 import Button from "../common/Button.jsx";
+import { useAuth } from "../../hooks/useAuth.js";
 
 // Add future sections (Settings, Team, etc.) here. Nothing else needs to change.
 const NAV_ITEMS = [{ to: "/", label: "Forms", icon: LayoutGrid, end: true }];
+
+const initialsOf = (name) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "?";
 
 /**
  * Sidebar content. Used in two places:
@@ -12,6 +22,16 @@ const NAV_ITEMS = [{ to: "/", label: "Forms", icon: LayoutGrid, end: true }];
  * - inside the slide-in drawer on mobile (onNavigate closes the drawer after a click)
  */
 export default function Sidebar({ onNavigate }) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    await signOut();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <div className="flex h-full flex-col bg-white">
       <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
@@ -45,27 +65,29 @@ export default function Sidebar({ onNavigate }) {
         ))}
       </nav>
 
-      {/* Signed-in user. Becomes real in Phase 6. */}
-      <div className="border-t border-slate-100 p-3">
-        <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
-            RA
+      {user && (
+        <div className="border-t border-slate-100 p-3">
+          <div className="flex items-center gap-3 rounded-lg px-2 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
+              {initialsOf(user.name)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-slate-900">{user.name}</p>
+              <p className="truncate text-xs text-slate-500">{user.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              title="Sign out"
+              aria-label="Sign out"
+              className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+            >
+              {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+            </button>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-900">Reelo Admin</p>
-            <p className="truncate text-xs text-slate-500">Signed-in user shows here</p>
-          </div>
-          <button
-            type="button"
-            disabled
-            title="Sign out (enabled in Phase 6)"
-            aria-label="Sign out"
-            className="rounded-md p-1.5 text-slate-400 disabled:cursor-not-allowed"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
         </div>
-      </div>
+      )}
     </div>
   );
 }

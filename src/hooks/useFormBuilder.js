@@ -3,7 +3,8 @@ import { getForm, updateForm } from "../services/formService.js";
 import { builderReducer, initialBuilderState } from "./formBuilderReducer.js";
 import { cloneQuestion, createQuestion } from "../../shared/questionTypes.js";
 
-const AUTOSAVE_DELAY_MS = 1000;
+// after
+const AUTOSAVE_DELAY_MS = 1500;
 
 /** The parts of a form the builder edits. Slug and status are saved separately. */
 const contentOf = (form) => ({
